@@ -230,7 +230,7 @@ class Rewrite_Command extends WP_CLI_Command {
 		// WordPress matches the request path, without the query string or fragment.
 		// Only null means no filter: the home path and the path '0' are both valid.
 		$match_path = null;
-		if ( '' !== $assoc_args['match'] ) {
+		if ( is_string( $assoc_args['match'] ) && '' !== $assoc_args['match'] ) {
 			$url = $assoc_args['match'];
 			if ( 0 === stripos( $url, 'http://' ) || 0 === stripos( $url, 'https://' ) ) {
 				$bits = WP_CLI\Utils\parse_url( $url );

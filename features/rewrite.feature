@@ -156,7 +156,7 @@ Feature: Manage WordPress rewrites
       """
     When I run `wp eval-file rules.php`
 
-    When I run `wp rewrite list --match="https://example.org/topic/apple/?ref=mail#title" --format=csv --fields=query`
+    And I run `wp rewrite list --match="https://example.org/topic/apple/?ref=mail#title" --format=csv --fields=query`
     Then STDOUT should be:
       """
       query
@@ -189,4 +189,10 @@ Feature: Manage WordPress rewrites
       """
       query
       index.php?home=1
+      """
+
+    When I run `wp rewrite list --no-match --format=count`
+    Then STDOUT should be:
+      """
+      3
       """
