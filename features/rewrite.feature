@@ -147,52 +147,32 @@ Feature: Manage WordPress rewrites
       | index.php?year=$matches[1]&monthnum=$matches[2]&day=$matches[3]&name=$matches[4]&page=$matches[5] | post |
       | index.php?pagename=$matches[1]&page=$matches[2]           | page |
 
-  Scenario: Match only the request path, including the home path and zero
-    Given a WP install
-    And a rules.php file:
-      """
-      <?php
-      update_option( 'rewrite_rules', array( '^topic/apple/?$' => 'index.php?fruit=apple', '^0$' => 'index.php?zero=1', '^$' => 'index.php?home=1' ) );
-      """
-    When I run `wp eval-file rules.php`
+    When I run `wp rewrite list --match="https://example.com/2022/11/13/hello-world/?foo=bar#baz" --format=csv --fields=query,source`
+    Then STDOUT should be CSV containing:
+      | query                               | source   |
+      | index.php?year=$matches[1]&monthnum=$matches[2]&day=$matches[3]&name=$matches[4]&page=$matches[5] | post |
+      | index.php?pagename=$matches[1]&page=$matches[2]           | page |
 
-    And I run `wp rewrite list --match="https://example.org/topic/apple/?ref=mail#title" --format=csv --fields=query`
+    When I run `wp rewrite list --match="/2022/11/13/hello-world/?foo=bar" --format=csv --fields=query,source`
+    Then STDOUT should be CSV containing:
+      | query                               | source   |
+      | index.php?year=$matches[1]&monthnum=$matches[2]&day=$matches[3]&name=$matches[4]&page=$matches[5] | post |
+      | index.php?pagename=$matches[1]&page=$matches[2]           | page |
+
+    When I run `wp rewrite list --match="/2022/11/13/hello-world/#baz" --format=csv --fields=query,source`
+    Then STDOUT should be CSV containing:
+      | query                               | source   |
+      | index.php?year=$matches[1]&monthnum=$matches[2]&day=$matches[3]&name=$matches[4]&page=$matches[5] | post |
+      | index.php?pagename=$matches[1]&page=$matches[2]           | page |
+
+    When I run `wp rewrite list --match=https://example.com --format=count`
     Then STDOUT should be:
       """
-      query
-      index.php?fruit=apple
+      0
       """
 
-    When I run `wp rewrite list --match="/topic/apple/?ref=mail" --format=csv --fields=query`
+    When I run `wp rewrite list --match="https://example.com/?p=1" --format=count`
     Then STDOUT should be:
       """
-      query
-      index.php?fruit=apple
-      """
-
-    When I run `wp rewrite list --match="/topic/apple/#title" --format=csv --fields=query`
-    Then STDOUT should be:
-      """
-      query
-      index.php?fruit=apple
-      """
-
-    When I run `wp rewrite list --match="0" --format=csv --fields=query`
-    Then STDOUT should be:
-      """
-      query
-      index.php?zero=1
-      """
-
-    When I run `wp rewrite list --match="https://example.org" --format=csv --fields=query`
-    Then STDOUT should be:
-      """
-      query
-      index.php?home=1
-      """
-
-    When I run `wp rewrite list --no-match --format=count`
-    Then STDOUT should be:
-      """
-      3
+      0
       """

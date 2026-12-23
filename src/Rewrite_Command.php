@@ -227,16 +227,12 @@ class Rewrite_Command extends WP_CLI_Command {
 		];
 		$assoc_args = array_merge( $defaults, $assoc_args );
 
-		// WordPress matches the request path, without the query string or fragment.
-		// Only null means no filter: the home path and the path '0' are both valid.
+		// WordPress matches rewrite rules against the request path, without query string or fragment.
+		// Keep null as "no filter" so host-only URLs still match against the empty path.
 		$match_path = null;
 		if ( is_string( $assoc_args['match'] ) && '' !== $assoc_args['match'] ) {
-			$url = $assoc_args['match'];
-			if ( 0 === stripos( $url, 'http://' ) || 0 === stripos( $url, 'https://' ) ) {
-				$bits = WP_CLI\Utils\parse_url( $url );
-				$url  = $bits['path'] ?? '';
-			}
-			$match_path = trim( substr( $url, 0, strcspn( $url, '?#' ) ), '/' );
+			$path       = Utils\parse_url( $assoc_args['match'], PHP_URL_PATH, false );
+			$match_path = is_string( $path ) ? trim( $path, '/' ) : '';
 		}
 
 		$rewrite_rules_by_source             = [];
