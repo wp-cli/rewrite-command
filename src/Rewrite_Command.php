@@ -227,13 +227,12 @@ class Rewrite_Command extends WP_CLI_Command {
 		];
 		$assoc_args = array_merge( $defaults, $assoc_args );
 
-		if ( ! empty( $assoc_args['match'] ) ) {
-			if ( 0 === stripos( $assoc_args['match'], 'http://' )
-				|| 0 === stripos( $assoc_args['match'], 'https://' ) ) {
-				$bits                = WP_CLI\Utils\parse_url( $assoc_args['match'] );
-				$assoc_args['match'] = ( isset( $bits['path'] ) ? $bits['path'] : '' )
-					. ( isset( $bits['query'] ) ? '?' . $bits['query'] : '' );
-			}
+		// WordPress matches rewrite rules against the request path, without query string or fragment.
+		// Keep null as "no filter" so host-only URLs still match against the empty path.
+		$match_path = null;
+		if ( is_string( $assoc_args['match'] ) && '' !== $assoc_args['match'] ) {
+			$path       = Utils\parse_url( $assoc_args['match'], PHP_URL_PATH, false );
+			$match_path = is_string( $path ) ? trim( $path, '/' ) : '';
 		}
 
 		$rewrite_rules_by_source             = [];
@@ -272,7 +271,7 @@ class Rewrite_Command extends WP_CLI_Command {
 		$rule_list = [];
 		foreach ( $rules as $match => $query ) {
 
-			if ( ! empty( $assoc_args['match'] ) && ! preg_match( "!^$match!", trim( $assoc_args['match'], '/' ) ) ) {
+			if ( null !== $match_path && ! preg_match( "!^$match!", $match_path ) ) {
 				continue;
 			}
 

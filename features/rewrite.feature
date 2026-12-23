@@ -146,3 +146,33 @@ Feature: Manage WordPress rewrites
       | query                               | source   |
       | index.php?year=$matches[1]&monthnum=$matches[2]&day=$matches[3]&name=$matches[4]&page=$matches[5] | post |
       | index.php?pagename=$matches[1]&page=$matches[2]           | page |
+
+    When I run `wp rewrite list --match="https://example.com/2022/11/13/hello-world/?foo=bar#baz" --format=csv --fields=query,source`
+    Then STDOUT should be CSV containing:
+      | query                               | source   |
+      | index.php?year=$matches[1]&monthnum=$matches[2]&day=$matches[3]&name=$matches[4]&page=$matches[5] | post |
+      | index.php?pagename=$matches[1]&page=$matches[2]           | page |
+
+    When I run `wp rewrite list --match="/2022/11/13/hello-world/?foo=bar" --format=csv --fields=query,source`
+    Then STDOUT should be CSV containing:
+      | query                               | source   |
+      | index.php?year=$matches[1]&monthnum=$matches[2]&day=$matches[3]&name=$matches[4]&page=$matches[5] | post |
+      | index.php?pagename=$matches[1]&page=$matches[2]           | page |
+
+    When I run `wp rewrite list --match="/2022/11/13/hello-world/#baz" --format=csv --fields=query,source`
+    Then STDOUT should be CSV containing:
+      | query                               | source   |
+      | index.php?year=$matches[1]&monthnum=$matches[2]&day=$matches[3]&name=$matches[4]&page=$matches[5] | post |
+      | index.php?pagename=$matches[1]&page=$matches[2]           | page |
+
+    When I run `wp rewrite list --match=https://example.com --format=count`
+    Then STDOUT should be:
+      """
+      0
+      """
+
+    When I run `wp rewrite list --match="https://example.com/?p=1" --format=count`
+    Then STDOUT should be:
+      """
+      0
+      """
